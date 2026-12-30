@@ -1,0 +1,82 @@
+# Home page copy. Images are files under /static/. The loader fills width and height.
+
+meta:
+  title: ChaosCore Arena · Major League Chaos
+  description: "Explore seven competitive modes and 36 CTF arenas. Build a club and challenge the Renegades in Major League Chaos with host Rex Volt."
+  image: /static/img/arena_splash.webp
+
+hero:
+  art:
+    src: /static/img/arena_splash.webp
+    alt: Blue and red fighters face off above a floodlit arena.
+  kicker: ChaosCore
+  title: Arena
+  lede: Run the flag. Race to the frag limit. Take your club from Division 3 to the championship.
+  links:
+    - label: Explore modes
+      url: "#modes"
+    - label: Major League Chaos
+      url: "#league"
+  stats:
+    - value: "7"
+      label: Game modes
+    - value: "36"
+      label: CTF arenas
+    - value: "3"
+      label: Divisions
+    - value: "11"
+      label: Weeks to the final
+
+modes:
+  kicker: How a match is won
+  title: Seven ways to play
+  lede: Five modes enter the league draw. Deathmatch and King of the Hill are standalone contests.
+
+maps:
+  kicker: The rotation
+  title: Explore the arenas
+  lede: Thirty-six arenas are shared by Capture the Flag and Deathball. Deathball adds nine courts and two alternate layouts. Frag modes use the Lazarus pool and a separate Duel gallery. Suggested team size comes from floor area and the run between the starts.
+
+league:
+  head:
+    kicker: League spotlight
+    title: Major League Chaos
+    lede: Rex Volt has his pick for week six. Give him a reason to change it. Build a squad, take on the Renegades and earn the right to host the deciding game.
+  facts:
+    - label: Pre-show
+      value: Rex Volt scouts your opponent and calls his pick before kickoff.
+    - label: Final Whistle
+      value: Back in the studio, Rex has to answer for that pick.
+  crests:
+    - src: /static/img/crests/renegades.webp
+      alt: Renegades crest
+    - src: /static/img/crests/baroncos.webp
+      alt: Baroncos crest
+    - src: /static/img/crests/pinky-panthers.webp
+      alt: Pinky Panthers crest
+    - src: /static/img/crests/rail-blazers.webp
+      alt: Rail Blazers crest
+    - src: /static/img/crests/soulhawks.webp
+      alt: Soulhawks crest
+    - src: /static/img/crests/cacododgers.webp
+      alt: Cacododgers crest
+  link:
+    label: Open career guide
+    url: /league
+
+lineage:
+  head:
+    kicker: Where the maps come from
+    title: The roots of Arena
+  eras:
+    - when: "2015"
+      title: ChaosCore CTF
+      text: A capture-the-flag map pack for Doom multiplayer. Doomworld gave it a Multiplayer Award at the 22nd Cacowards and called it the best-looking CTF mapset so far.
+      accent: peak
+    - when: Now
+      title: ChaosCore Arena
+      text: The same maps, rebuilt in Godot, with team sizes from 2v2 to 8v8, a season in Major League Chaos, and Deathball pits where the flags stand.
+      accent: now
+  link:
+    label: See the original map pack
+    url: "{{studio_url}}/chaoscorectf"

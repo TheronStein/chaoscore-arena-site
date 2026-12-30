@@ -1,0 +1,45 @@
+# Site-wide settings. See content/README.md.
+
+name: ChaosCore Arena
+description: "ChaosCore Arena: Capture the Flag and six other competitive modes, on the ChaosCore CTF maps, in Godot."
+og_image: /static/img/og.jpg
+
+# Local previews. CHAOSCORE_URL overrides the studio URL at start.
+studio_url: http://127.0.0.1:8090
+
+nav:
+  - label: Modes
+    url: /#modes
+    order: 10
+  - label: Maps
+    url: /#maps
+    order: 20
+  - label: How to play
+    url: /play
+    order: 35
+  - label: News
+    url: /news
+    order: 40
+  - label: Major League Chaos
+    url: /league
+    order: 90
+    highlight: true
+
+footer_studio: A <strong>ChaosCore</strong> game
+footer_notes:
+  - ChaosCore Arena is in development. Map pictures are taken from the work-in-progress Godot build.
+  - 'Type: Russo One, Audiowide and Barlow Condensed under the <a href="/static/fonts/OFL.txt">SIL Open Font License</a>.'
+
+news:
+  kicker: News
+  title: From the booth
+  lede: Notes on the Godot build, the map rotation and Major League Chaos.
+
+not_found:
+  title: Not found
+  kicker: 404 · Flag returned
+  heading: That page is not on the rotation.
+  text: The address does not match a mode, a map or a page on this site.
+  button: Back to the arena
+
+placeholder_notice: "Placeholder content: this post previews the layout and will be replaced."

@@ -1,0 +1,95 @@
+// views/layout.templ
+// System: arena-site
+// Page shell shared by every page: head, top bar, footer.
+package views
+
+import (
+	"arena-site/internal/assets"
+	"arena-site/internal/content"
+)
+
+templ Layout(site content.Site, meta content.Meta) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ meta.Title }</title>
+			<meta name="description" content={ or(meta.Description, site.Description) }/>
+			<meta name="theme-color" content="#07090e"/>
+			<meta property="og:type" content="website"/>
+			<meta property="og:site_name" content={ site.Name }/>
+			<meta property="og:title" content={ meta.Title }/>
+			<meta property="og:description" content={ or(meta.Description, site.Description) }/>
+			<meta property="og:image" content={ assets.URL(or(meta.Image, site.OGImage)) }/>
+			<meta name="twitter:card" content="summary_large_image"/>
+			<link rel="icon" href={ assets.URL("/static/img/mark.svg") } type="image/svg+xml"/>
+			<link rel="icon" href={ assets.URL("/static/img/favicon-32.png") } sizes="32x32" type="image/png"/>
+			<link rel="apple-touch-icon" href={ assets.URL("/static/img/apple-touch-icon.png") }/>
+			<link rel="preload" href={ assets.URL("/static/fonts/russo-one.woff2") } as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href={ assets.URL("/static/fonts/audiowide.woff2") } as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href={ assets.URL("/static/style.css") }/>
+			<script src={ assets.URL("/static/htmx.min.js") } defer></script>
+			<script src={ assets.URL("/static/site.js") } defer></script>
+		</head>
+		<body hx-boost="true">
+			<a class="skip" href="#main">Skip to content</a>
+			<header class="topbar">
+				<div class="topbar__inner">
+					<a class="brand" href="/">
+						<span class="brand__mark" aria-hidden="true"></span>
+						<span class="brand__name">ChaosCore <b>Arena</b></span>
+					</a>
+					<nav class="nav" aria-label="Site">
+						for _, item := range site.Nav {
+							<a class={ templ.KV("nav__status", item.Highlight) } href={ templ.URL(item.URL) }>{ item.Label }</a>
+						}
+					</nav>
+					if assets.URL("/static/menu-theme.mp3") != "/static/menu-theme.mp3" {
+						<button hidden type="button" class="theme" data-theme={ assets.URL("/static/menu-theme.mp3") } aria-label="Main menu theme" title="Play main menu theme" aria-pressed="false">
+							<span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+							<b>Menu theme</b>
+						</button>
+					}
+					<details class="menu">
+						<summary><span class="menu__bars" aria-hidden="true"></span>Menu</summary>
+						<nav class="menu__panel" aria-label="Site">
+							for _, item := range site.Nav {
+								<a class={ templ.KV("nav__status", item.Highlight) } href={ templ.URL(item.URL) }>{ item.Label }</a>
+							}
+						</nav>
+					</details>
+				</div>
+			</header>
+			<main id="main">
+				{ children... }
+			</main>
+			<footer class="footer">
+				<div class="footer__inner">
+					<a class="footer__studio" hx-boost="false" href={ templ.URL(site.StudioURL) }>
+						<img src={ assets.URL("/static/img/chaoscore.svg") } alt="" width="40" height="50"/>
+						<span>
+							@templ.Raw(site.FooterStudio)
+						</span>
+					</a>
+					for _, note := range site.FooterNotes {
+						<p class="footer__note">
+							@templ.Raw(note)
+						</p>
+					}
+				</div>
+			</footer>
+		</body>
+	</html>
+}
+
+templ NotFound(site content.Site) {
+	@Layout(site, content.Meta{Title: site.NotFound.Title}) {
+		<section class="miss wrap">
+			<p class="kicker">{ site.NotFound.Kicker }</p>
+			<h1>{ site.NotFound.Heading }</h1>
+			<p>{ site.NotFound.Text }</p>
+			<p><a class="btn" href="/">{ site.NotFound.Button }</a></p>
+		</section>
+	}
+}

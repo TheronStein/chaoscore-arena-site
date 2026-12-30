@@ -1,0 +1,100 @@
+// views/pages.templ
+// System: arena-site
+// Markdown pages at /{slug}.
+package views
+
+import (
+	"arena-site/internal/assets"
+	"arena-site/internal/content"
+)
+
+templ Page(site content.Site, p content.Page) {
+	@Layout(site, content.Meta{Title: p.Title + " · " + site.Name, Description: p.Summary, Image: p.Hero.Src}) {
+		<article class={ "doc wrap", templ.KV("career", p.Slug == "league") }>
+			if p.Slug == "league" {
+				<header class="league-mast">
+					<div class="wrap">
+						<div>
+							<p class="kicker">ChaosCore Arena · Career mode</p>
+							<h1>{ p.Title }</h1>
+							<p class="lede">{ p.Summary }</p>
+						</div>
+						<img src={ assets.URL("/static/img/mlc.webp") } width="640" height="640" alt=""/>
+					</div>
+					@trailer()
+				</header>
+				<nav class="guide-links" aria-label="Career guide">
+					<a href="#broadcast">Broadcast</a>
+					<a href="#your-club">Your club</a>
+					<a href="#the-field">Clubs &amp; stars</a>
+					<a href="#eight-weeks">First season schedule</a>
+					<a href="#homefield">Homefield</a>
+					<a href="#playoffs">Playoffs</a>
+					<a href="#next-season">Promotion</a>
+				</nav>
+				<section class="broadcast" id="broadcast" aria-labelledby="booth">
+					<div>
+						<p class="kicker">MLC Sports News</p>
+						<h2 id="booth">In the booth with Rex Volt</h2>
+						<p>Rex calls your club the Underdogs. Before kickoff he tours the venue, picks a winner and puts the opposing star on the studio monitor. Watch for the skill comparison. It might tell you who to bench.</p>
+						<p>Film analyst Laura Vale and former captain Brass Knox talk tactics before Kit Vega checks in from midfield.</p>
+						<p><strong>Final Whistle</strong> brings up to five plays back to the desk. A last-second return, two captures in one life or a carrier who scored with just 25 health left can make the reel.</p>
+					</div>
+					<div>
+						@studio()
+						<nav class="replays" aria-label="Rex Volt audio clips">
+							<a href={ templ.URL(assets.URL("/static/rex.wav")) } hx-boost="false" data-call={ welcomeLine } aria-current="true">Welcome</a>
+							for _, clip := range playoffCalls {
+								<a href={ templ.URL(assets.URL("/static/" + clip.file + ".wav")) } hx-boost="false" data-call={ clip.line }>{ clip.round }</a>
+							}
+						</nav>
+					</div>
+				</section>
+			} else {
+				<p class="kicker"><a href="/">Arena</a></p>
+				<h1>{ p.Title }</h1>
+				if p.Summary != "" {
+					<p class="lede">{ p.Summary }</p>
+				}
+			}
+			if !p.Hero.IsZero() {
+				<figure class="doc__hero">
+					<img src={ src(p.Hero) } width={ itoa(p.Hero.Width) } height={ itoa(p.Hero.Height) } alt={ p.Hero.Alt }/>
+					if p.Hero.Caption != "" {
+						<figcaption>{ p.Hero.Caption }</figcaption>
+					}
+				</figure>
+			}
+			<div class="prose">
+				@templ.Raw(p.BodyHTML)
+			</div>
+			if len(p.Links) > 0 {
+				<p class="hero__actions">
+					for _, link := range p.Links {
+						<a class="btn btn--ghost" href={ templ.URL(link.URL) }>{ link.Label }</a>
+					}
+				</p>
+			}
+			if len(p.Gallery) > 0 {
+				<ul class="gallery">
+					for _, img := range p.Gallery {
+						<li>
+							<figure>
+								<img src={ src(img) } width={ itoa(img.Width) } height={ itoa(img.Height) } alt={ img.Alt }/>
+								if img.Caption != "" {
+									<figcaption>{ img.Caption }</figcaption>
+								}
+							</figure>
+						</li>
+					}
+				</ul>
+			}
+		</article>
+	}
+}
+
+var playoffCalls = []struct{ round, file, line string }{
+	{"Quarterfinal", "pg_playoff_open_alt_1", "Eight clubs still in it. By the end of this round, four. Welcome to opening night of the playoffs!"},
+	{"Semifinal", "pg_semifinal_alt_0", "Four teams left. Two tickets to the final. Welcome to the semis!"},
+	{"Grand final", "pg_final_alt_2", "The trophy’s polished, the engraver’s waiting. It’s championship time!"},
+}

@@ -1,0 +1,15 @@
+# .gitignore
+# System: arena-site
+# Build output, dev-only files and the derived content database.
+.direnv/
+# templ watch mode's dev-only string files
+*_templ.txt
+# go build output
+/arena-site
+/result
+# headless review screenshots
+/.shots/
+# content database, rebuilt from content/ at every start (anchored: content/data/ is source)
+/data/
+/static/menu-theme.mp3
+/map_previews.zip

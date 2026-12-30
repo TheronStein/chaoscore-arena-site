@@ -1,0 +1,50 @@
+// views/news.templ
+// System: arena-site
+// News list, a post, and the card used on the home page.
+package views
+
+import "arena-site/internal/content"
+
+templ NewsList(site content.Site, posts []content.Post) {
+	@Layout(site, content.Meta{Title: site.News.Title + " · " + site.Name, Description: site.News.Lede}) {
+		<section class="doc wrap">
+			@sectionHead(site.News, "news-title")
+			<ul class="newscards">
+				for _, p := range posts {
+					<li>
+						@postCard(p)
+					</li>
+				}
+			</ul>
+		</section>
+	}
+}
+
+templ NewsPost(site content.Site, p content.Post) {
+	@Layout(site, content.Meta{Title: p.Title + " · " + site.Name, Description: p.Summary, Image: p.Cover.Src}) {
+		<article class="doc wrap">
+			<p class="kicker"><a href="/news">News</a></p>
+			<h1>{ p.Title }</h1>
+			<p class="doc__date"><time datetime={ isoDate(p.Date) }>{ longDate(p.Date) }</time></p>
+			if p.Placeholder {
+				<p class="notice">
+					@templ.Raw(site.PlaceholderNotice)
+				</p>
+			}
+			if !p.Cover.IsZero() {
+				<img src={ src(p.Cover) } width={ itoa(p.Cover.Width) } height={ itoa(p.Cover.Height) } alt={ p.Cover.Alt }/>
+			}
+			<div class="prose">
+				@templ.Raw(p.BodyHTML)
+			</div>
+		</article>
+	}
+}
+
+templ postCard(p content.Post) {
+	<a class="postcard" href={ postHref(p) }>
+		<time datetime={ isoDate(p.Date) }>{ longDate(p.Date) }</time>
+		<strong>{ p.Title }</strong>
+		<span>{ p.Summary }</span>
+	</a>
+}

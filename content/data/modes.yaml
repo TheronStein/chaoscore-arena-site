@@ -1,0 +1,68 @@
+# Competitive modes on the Arena card. Key is the menu shortcut in the Godot game.
+
+default: ctf
+
+modes:
+  - id: ctf
+    name: Capture the Flag
+    key: "1"
+    win: Five captures
+    clock: "15:00"
+    summary: Take the enemy flag home while yours is safe. A tie, including 0–0, goes to sudden death on the same map.
+    points:
+      - lead: Three jobs.
+        text: In 3v3, one runner leads the attack, one floater is the second attacker and helps defense sooner, and one guard owns the base.
+      - lead: Both flags out.
+        text: If a return looks close, get into capture range. If it does not, find health and come back when the stand is safe.
+      - lead: Shared maps.
+        text: The same 36 arenas also host Deathball. Thirty-three of them can be drawn into a season.
+  - id: deathball
+    name: Deathball
+    key: "8"
+    win: Five goals
+    clock: "15:00"
+    summary: Carry the midfield ball into the opposing score pit. The launcher replaces your gun while you hold it. A loose ball returns after 12 seconds.
+    points:
+      - lead: Pass it.
+        text: Fire launches the ball along your aim. Walls deflect it, and either team can catch it by stepping into the path.
+      - lead: Two layouts.
+        text: Deathball adds nine numbered courts and alternate layouts of Solar Station and Periphery of Phobos. On the shared maps the pits sit where the flags were.
+  - id: duel
+    name: Duel
+    key: "4"
+    win: First to 25 frags
+    clock: "10:00"
+    summary: One opponent. The gallery opens on Ros Duel. Regeneration is for exhibitions only.
+    points:
+      - lead: Sudden death.
+        text: A tie keeps going on the same map until one frag puts a fighter ahead.
+  - id: dm
+    name: Deathmatch
+    key: "3"
+    win: First to five frags
+    clock: "10:00"
+    summary: Every other fighter is a rival. The frag pool is the Lazarus arenas, plus Suppose to be in Lazarus.
+    points:
+      - lead: Green Water stays out.
+        text: DM06 is Team Deathmatch and Duel only. The other five DM arenas also play King of the Hill and Freeze Tag.
+  - id: tdm
+    name: Team Deathmatch
+    key: "0"
+    win: A shared team target
+    clock: "10:00"
+    summary: Auto sets 25 frags per player on a side, so a 3v3 match plays to 75. Friendly fire is off.
+    points:
+      - lead: Same arenas.
+        text: Team Deathmatch uses the frag pool and adds Green Water.
+  - id: koth
+    name: King of the Hill
+    key: "7"
+    win: Hold the hill for 120 seconds
+    clock: "15:00"
+    summary: Contested seconds score for neither team. The hill uses the shared frag arenas.
+  - id: freeze
+    name: Freeze Tag
+    key: "6"
+    win: Freeze the other team five times
+    clock: "15:00"
+    summary: Stand beside a frozen ally for 1.5 seconds to thaw them. Automatic rescue takes 25 seconds.

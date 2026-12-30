@@ -1,0 +1,332 @@
+// views/home.templ
+// System: arena-site
+// Home page: hero, mode panel, map browser, league and map history.
+package views
+
+import (
+	"arena-site/internal/assets"
+	"arena-site/internal/content"
+)
+
+templ Home(site content.Site, home content.HomePage, modes []content.Mode, maps []content.ArenaMap, mode content.Mode, venue content.ArenaMap, news []content.Post) {
+	@Layout(site, home.Meta) {
+		<section class="hero">
+			<div class="hero__art">
+				if !home.Hero.Art.IsZero() {
+					<img src={ src(home.Hero.Art) } width={ itoa(home.Hero.Art.Width) } height={ itoa(home.Hero.Art.Height) } alt={ home.Hero.Art.Alt }/>
+				}
+				<div class="hero__shade"></div>
+			</div>
+			<div class="hero__copy wrap">
+				<h1><span>{ home.Hero.Kicker }</span> { home.Hero.Title }</h1>
+				<p class="lede">{ home.Hero.Lede }</p>
+				<p class="hero__actions">
+					<a class="btn hero__watch" data-watch hx-boost="false" href="#trailer"><span aria-hidden="true">▶</span> Watch MLC trailer</a>
+					for _, link := range home.Hero.Links {
+						<a class="btn btn--ghost" href={ templ.URL(link.URL) }>{ link.Label }</a>
+					}
+				</p>
+			</div>
+		</section>
+		<ul class="readout wrap">
+			for i, stat := range home.Hero.Stats {
+				<li>
+					if i < len(statIcons) {
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ statIcons[i] }></path></svg>
+					}
+					<b>{ stat.Value }</b><span>{ stat.Label }</span>
+				</li>
+			}
+		</ul>
+		@league(home.League)
+		@modesSection(home.Modes, modes, mode)
+		@mapsSection(home.Maps, maps, venue)
+		@lineage(home.Lineage)
+		if len(news) > 0 {
+			<section class="section" id="news-home">
+				<div class="wrap">
+					<div class="section__head">
+						<p class="kicker">{ site.News.Kicker }</p>
+						<h2>{ site.News.Title }</h2>
+					</div>
+					<ul class="newscards">
+						for _, p := range news {
+							<li>
+								@postCard(p)
+							</li>
+						}
+					</ul>
+				</div>
+			</section>
+		}
+	}
+}
+
+templ modesSection(head content.SectionHead, modes []content.Mode, selected content.Mode) {
+	<section class="section" id="modes" aria-labelledby="modes-title">
+		<div class="wrap">
+			@sectionHead(head, "modes-title")
+			<div class="split">
+				<nav class="picks" aria-label="Modes">
+					for _, m := range modes {
+						<a
+							class="pick"
+							href={ modeHref(m) }
+							hx-get={ "/modes/" + m.ID }
+							hx-target="#mode-panel"
+							hx-swap="innerHTML"
+							hx-push-url="false"
+							data-pick
+							if m.ID == selected.ID {
+								aria-current="true"
+							}
+						>
+							<span class="pick__key">{ m.Key }</span>
+							<span class="pick__name">{ m.Name }</span>
+							<span class="pick__win">{ m.Win }</span>
+						</a>
+					}
+				</nav>
+				<div id="mode-panel" aria-live="polite">
+					@ModePanel(selected)
+				</div>
+			</div>
+		</div>
+	</section>
+}
+
+var modeVenues = map[string]string{
+	"ctf": "ctf09", "deathball": "db05", "duel": "duel02", "dm": "dm01",
+	"tdm": "dm03", "koth": "dm05", "freeze": "dm04",
+}
+
+templ ModePanel(m content.Mode) {
+	<article class="panel" aria-labelledby="mode-name">
+		<div class="mode-art">
+			if shot, ok := modeVenues[m.ID]; ok {
+				<img src={ assets.URL("/static/img/maps/" + shot + ".webp") } width="1280" height="720" alt=""/>
+			}
+			<div>
+				<p class="kicker">
+					if m.ID == "dm" || m.ID == "koth" {
+						Standalone
+					} else {
+						League &amp; standalone
+					}
+					· { m.Clock }
+				</p>
+				<h3 id="mode-name" tabindex="-1">{ m.Name }</h3>
+			</div>
+		</div>
+		<p class="panel__win">{ m.Win }</p>
+		<p>{ m.Summary }</p>
+		if len(m.Points) > 0 {
+			<ul class="points">
+				for _, p := range m.Points {
+					<li><b>{ p.Lead }</b> { p.Text }</li>
+				}
+			</ul>
+		}
+	</article>
+}
+
+templ mapsSection(head content.SectionHead, maps []content.ArenaMap, selected content.ArenaMap) {
+	<section class="section" id="maps" aria-labelledby="maps-title" data-group={ string(selected.Group) }>
+		<div class="wrap">
+			@sectionHead(head, "maps-title")
+			<div id="map-panel" aria-live="polite">
+				@MapPanel(selected)
+			</div>
+			<div class="filters" role="tablist" aria-label="Map groups">
+				for _, g := range content.Groups {
+					<button type="button" class="filter" role="tab" data-filter={ string(g) } aria-selected={ boolAttr(g == selected.Group) }>{ g.Label() } <span>{ groupCount(maps, g) }</span></button>
+				}
+			</div>
+			for _, g := range content.Groups {
+				<ul class="mapgrid" data-group={ string(g) } aria-label={ g.Label() } hidden?={ g != selected.Group }>
+					for _, m := range mapsIn(maps, g) {
+						<li>
+							<a
+								class="mapcard"
+								href={ mapHref(m) }
+								hx-get={ "/maps/" + m.ID }
+								hx-target="#map-panel"
+								hx-swap="innerHTML"
+								hx-push-url="false"
+								data-pick
+								if m.ID == selected.ID {
+									aria-current="true"
+								}
+							>
+								if m.HasShot {
+									<img src={ mapThumb(m) } width="320" height="180" alt="" loading="lazy"/>
+								}
+								<span class="mapcard__code">{ m.Code }</span>
+								<span class="mapcard__name">{ m.Name }</span>
+								<span class="mapcard__meta">{ m.Teams }</span>
+							</a>
+						</li>
+					}
+				</ul>
+			}
+		</div>
+	</section>
+}
+
+templ MapPanel(m content.ArenaMap) {
+	<article class="venue" aria-labelledby="map-name">
+		<div class="venue__shot">
+			if m.HasShot {
+				<img src={ mapShot(m) } width="1280" height="720" alt={ "In-game view of " + m.Name + "." }/>
+			} else {
+				<div class="venue__empty"><span>{ m.Code }</span></div>
+			}
+		</div>
+		<div class="venue__body">
+			<p class="kicker">{ m.Code } · { m.Availability }</p>
+			<h3 id="map-name" tabindex="-1">{ m.Name }</h3>
+			<p class="venue__by">{ m.Author }</p>
+			<p>{ m.Summary }</p>
+			<dl class="facts">
+				if m.Teams != "" {
+					<div><dt>Teams</dt><dd>{ m.Teams }</dd></div>
+				}
+				if m.Floor != "" {
+					<div><dt>Floor</dt><dd>{ m.Floor }</dd></div>
+				}
+				if m.Span != "" {
+					<div><dt>Span</dt><dd>{ m.Span }</dd></div>
+				}
+			</dl>
+			if len(m.Modes) > 0 {
+				<ul class="chips">
+					for _, name := range m.Modes {
+						<li>{ name }</li>
+					}
+				</ul>
+			}
+			if len(m.Notes) > 0 {
+				<ul class="notes">
+					for _, n := range m.Notes {
+						<li>{ n }</li>
+					}
+				</ul>
+			}
+		</div>
+	</article>
+}
+
+var statIcons = []string{
+	"M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM12 12h.1",
+	"M4 22V3m0 1c6-5 9 4 16 0v10c-7 4-10-5-16 0",
+	"m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5",
+	"M7 3h10v6a5 5 0 0 1-10 0ZM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 2v7m-5 0h10",
+}
+
+const welcomeLine = "Welcome to Major League Chaos! I’m Rex Volt. That rumble under my desk is the crowd."
+
+templ trailer() {
+	<figure class="trailer" id="trailer">
+		<video
+			width="1280"
+			height="560"
+			controls
+			playsinline
+			preload="none"
+			aria-label="Major League Chaos trailer with Rex Volt, silent with captions"
+			poster={ assets.URL("/static/mlc-trailer.webp") }
+			src={ assets.URL("/static/mlc-trailer.mp4") }
+		>
+			<track kind="captions" srclang="en" label="English" default src={ assets.URL("/static/mlc-trailer.vtt") }/>
+		</video>
+		<figcaption>
+			<button hidden type="button" data-roll>Play trailer</button>
+			<span>Major League Chaos <small>with Rex Volt</small></span>
+			<time datetime="PT32.5S">00:33</time>
+			<a hx-boost="false" download="Major-League-Chaos.mp4" href={ templ.URL(assets.URL("/static/mlc-trailer.mp4")) } aria-label="Download silent trailer (MP4)" title="Download silent trailer (MP4)">
+				<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+			</a>
+		</figcaption>
+	</figure>
+}
+
+templ studio() {
+	<figure class="studio">
+		<div class="screen">
+			<img src={ assets.URL("/static/img/sports_desk.webp") } alt="Rex Volt in the MLC Sports News studio" width="1672" height="941"/>
+			<img class="monitor" src={ assets.URL("/static/img/league_banner.webp") } alt="Major League Chaos" width="2000" height="667"/>
+		</div>
+		<figcaption>
+			<span>Rex Volt <small>MLC Sports News</small></span>
+			<audio controls preload="none" src={ assets.URL("/static/rex.wav") } aria-label="Rex Volt’s welcome"></audio>
+			<button type="button" hidden data-rex>Play call</button>
+		</figcaption>
+		<details><summary>Transcript</summary><span>“{ welcomeLine }”</span></details>
+	</figure>
+}
+
+templ league(s content.League) {
+	<section class="section league" id="league" aria-labelledby="league-title">
+		<div class="wrap">
+			@trailer()
+		</div>
+		<nav class="season-rail wrap" aria-label="Major League Chaos season">
+			<a href="/league"><img src={ assets.URL("/static/img/mlc.webp") } width="640" height="640" alt="Major League Chaos"/></a>
+			<a href="/league#eight-weeks"><small>Week 01</small>Opening night</a>
+			<a href="/league#rivals"><small>Week 06</small>Renegades</a>
+			<a href="/league#homefield"><small>After week 08</small>Homefield draft</a>
+			<a href="/league#playoffs"><small>Weeks 09–11</small>Playoffs</a>
+		</nav>
+		<div class="wrap feature">
+			<div>
+				@sectionHead(s.Head, "league-title")
+				<ul class="crests">
+					for _, c := range s.Crests {
+						<li><img src={ src(c) } width={ itoa(c.Width) } height={ itoa(c.Height) } alt={ c.Alt }/></li>
+					}
+				</ul>
+				<a class="btn" href={ templ.URL(s.Link.URL) }>{ s.Link.Label }</a>
+			</div>
+			<div>
+				@studio()
+				<p class="report">
+					for _, f := range s.Facts {
+						<strong>{ f.Label } </strong>{ f.Value }
+					}
+				</p>
+			</div>
+		</div>
+	</section>
+}
+
+templ lineage(s content.Lineage) {
+	<section class="section" id="lineage" aria-labelledby="lineage-title">
+		<div class="wrap">
+			@sectionHead(s.Head, "lineage-title")
+			<ol class="timeline">
+				for _, e := range s.Eras {
+					<li class={ "era", templ.KV("era--"+e.Accent, e.Accent != "") }>
+						<p class="era__when">{ e.When }</p>
+						<h3>{ e.Title }</h3>
+						<p>{ e.Text }</p>
+					</li>
+				}
+			</ol>
+			if s.Link.URL != "" {
+				<p><a class="btn btn--ghost" hx-boost="false" href={ templ.URL(s.Link.URL) }>{ s.Link.Label }</a></p>
+			}
+		</div>
+	</section>
+}
+
+templ sectionHead(head content.SectionHead, id string) {
+	<div class="section__head">
+		if head.Kicker != "" {
+			<p class="kicker">{ head.Kicker }</p>
+		}
+		<h2 id={ id }>{ head.Title }</h2>
+		if head.Lede != "" {
+			<p class="lede">{ head.Lede }</p>
+		}
+	</div>
+}
